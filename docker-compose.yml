@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # 1. The Application Service
+  web:
+    build: .             # Build the image from the current directory
+    ports:
+      - "5000:5000"      # Map host port 5000 to container port 5000
+    depends_on:
+      - redis            # Dependency: Ensure redis starts before web
+    networks:
+      - app-network      # Attach to the custom network
+    environment:
+      - FLASK_ENV=development
+
+  # 2. The Database/Redis Service
+  redis:
+    image: "redis:alpine" # Use a pre-built image from Docker Hub
+    networks:
+      - app-network
+    volumes:
+      - redis-data:/data  # Persist data to a named volume
+
+# 3. Network Configuration
+networks:
+  app-network:
+    driver: bridge
+
+# 4. Volume Configuration
+volumes:
+  redis-data:
